@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-palette="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="State-driven To-Do List application with aesthetic bento-box themes, full CRUD, dynamic DOM manipulation, delegated event listeners, and automatic localStorage persistence." />
+  <title>TaskFlow — Aesthetic State-Driven To-Do List</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/store.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">TaskFlow</h1>
+          <p class="app-subtitle">State-driven task manager with local persistence</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div
+          class="palette-box"
+          id="palette-controls"
+          role="group"
+          aria-label="Choose aesthetic color theme"
+        >
+          <button
+            type="button"
+            class="palette-swatch is-active"
+            data-palette="classic"
+            aria-label="Classic Indigo theme"
+            aria-pressed="true"
+            title="Classic Indigo"
+          >
+            <span class="swatch-dot swatch-classic" aria-hidden="true"></span>
+            <span class="swatch-name">Classic</span>
+          </button>
+          <button
+            type="button"
+            class="palette-swatch"
+            data-palette="matcha"
+            aria-label="Matcha Sage theme"
+            aria-pressed="false"
+            title="Matcha Sage"
+          >
+            <span class="swatch-dot swatch-matcha" aria-hidden="true"></span>
+            <span class="swatch-name">Matcha</span>
+          </button>
+          <button
+            type="button"
+            class="palette-swatch"
+            data-palette="sunset"
+            aria-label="Sunset Coral theme"
+            aria-pressed="false"
+            title="Sunset Coral"
+          >
+            <span class="swatch-dot swatch-sunset" aria-hidden="true"></span>
+            <span class="swatch-name">Sunset</span>
+          </button>
+          <button
+            type="button"
+            class="palette-swatch"
+            data-palette="lavender"
+            aria-label="Lavender Mist theme"
+            aria-pressed="false"
+            title="Lavender Mist"
+          >
+            <span class="swatch-dot swatch-lavender" aria-hidden="true"></span>
+            <span class="swatch-name">Lavender</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle dark mode"
+          title="Toggle light or dark mode"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bento Box Overview Grid -->
+    <section class="bento-grid" aria-label="Task summary">
+      <div class="bento-box bento-total">
+        <div class="bento-top">
+          <span class="bento-label">Total</span>
+          <span class="bento-icon bento-icon-total" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M7 9h10M7 14h6" />
+            </svg>
+          </span>
+        </div>
+        <strong class="bento-value" id="bento-total">0</strong>
+        <span class="bento-hint">Saved locally</span>
+      </div>
+
+      <div class="bento-box bento-active">
+        <div class="bento-top">
+          <span class="bento-label">Active</span>
+          <span class="bento-icon bento-icon-active" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
+        </div>
+        <strong class="bento-value" id="bento-active">0</strong>
+        <span class="bento-hint">In focus</span>
+      </div>
+
+      <div class="bento-box bento-done">
+        <div class="bento-top">
+          <span class="bento-label">Completed</span>
+          <span class="bento-icon bento-icon-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <path d="M22 4L12 14.01l-3-3" />
+            </svg>
+          </span>
+        </div>
+        <strong class="bento-value" id="bento-completed">0</strong>
+        <span class="bento-hint">Finished</span>
+      </div>
+
+      <div class="bento-box bento-progress" id="progress-summary" aria-label="Task completion progress">
+        <div class="bento-top">
+          <span class="bento-label">Progress</span>
+          <span class="bento-percent" id="progress-percent">0%</span>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-label">0 of 0 done</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="todo-workspace" aria-label="Task workspace">
+      <!-- Create Task Box -->
+      <section class="composer-card ui-box" aria-labelledby="composer-heading">
+        <h2 id="composer-heading" class="visually-hidden">Add a new task</h2>
+        <form id="todo-form" class="todo-form" novalidate>
+          <div class="composer-primary">
+            <label for="todo-input" class="visually-hidden">Task title</label>
+            <input
+              type="text"
+              id="todo-input"
+              name="title"
+              class="todo-input"
+              placeholder="What needs to be done?"
+              autocomplete="off"
+              maxlength="160"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="add-task-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add Task</span>
+            </button>
+          </div>
+
+          <div class="composer-options">
+            <div class="option-box">
+              <label for="todo-priority" class="option-label">Priority</label>
+              <select id="todo-priority" name="priority" class="option-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div class="option-box">
+              <label for="todo-due-date" class="option-label">Due date</label>
+              <input type="date" id="todo-due-date" name="dueDate" class="option-date" />
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <!-- Filtering, Search, and Sort Box -->
+      <section class="controls-bar ui-box" aria-label="Task filters and sorting">
+        <div
+          id="filter-controls"
+          class="filter-tabs"
+          role="tablist"
+          aria-label="Filter tasks by status"
+        >
+          <button
+            type="button"
+            class="filter-tab is-active"
+            data-filter="all"
+            role="tab"
+            aria-selected="true"
+          >
+            <span>All</span>
+            <span class="tab-count" id="count-all">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            data-filter="active"
+            role="tab"
+            aria-selected="false"
+          >
+            <span>Active</span>
+            <span class="tab-count" id="count-active">0</span>
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            data-filter="completed"
+            role="tab"
+            aria-selected="false"
+          >
+            <span>Completed</span>
+            <span class="tab-count" id="count-completed">0</span>
+          </button>
+        </div>
+
+        <div class="query-controls">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <label for="search-input" class="visually-hidden">Search tasks</label>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search tasks..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="sort-field">
+            <label for="sort-select" class="visually-hidden">Sort tasks</label>
+            <select id="sort-select" class="sort-select" aria-label="Sort tasks">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="priority">Priority (High-Low)</option>
+              <option value="dueDate">Due date</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Task Box List -->
+      <section class="task-list-section" aria-label="Task list">
+        <ul id="task-list" class="task-list" aria-live="off"></ul>
+
+        <div id="empty-state" class="empty-state ui-box" hidden>
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="M8 10h8M8 14h5" />
+            </svg>
+          </div>
+          <h3 id="empty-title" class="empty-title">No tasks yet</h3>
+          <p id="empty-description" class="empty-description">
+            Add your first task above to get started. Everything saves automatically.
+          </p>
+          <button type="button" id="reset-filters-btn" class="btn btn-secondary" hidden>
+            Reset search &amp; filters
+          </button>
+        </div>
+      </section>
+
+      <!-- Footer Summary & Bulk Actions Box -->
+      <footer class="workspace-footer ui-box" id="workspace-footer">
+        <span id="items-left" class="items-left">0 items left</span>
+        <div class="footer-actions" id="footer-actions">
+          <button
+            type="button"
+            class="btn-link"
+            id="toggle-all-btn"
+            data-bulk-action="toggle-all"
+          >
+            Mark all complete
+          </button>
+          <button
+            type="button"
+            class="btn-link btn-link-danger"
+            id="clear-completed-btn"
+            data-bulk-action="clear-completed"
+          >
+            Clear completed
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Undo Toast for Deletions -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-message" class="toast-message"></span>
+      <button type="button" id="toast-undo-btn" class="toast-undo-btn">Undo</button>
+    </div>
+
+    <!-- Screen-reader Status Announcements -->
+    <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  </div>
+</body>
+</html>
